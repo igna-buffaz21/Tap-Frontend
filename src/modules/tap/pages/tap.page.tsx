@@ -1,12 +1,14 @@
 import { useAuth } from "@clerk/react";
-import { ArrowRightIcon, CheckIcon, CreditCardIcon, RadioIcon, ShoppingBagIcon, ShoppingCartIcon, ShieldCheckIcon } from "lucide-react";
-import { useState } from "react";
+import { ArrowRightIcon, CheckIcon, RadioIcon, ShoppingBagIcon, ShoppingCartIcon, ShieldCheckIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { ErrorNotice } from "@/components/catalog/catalog-controls";
 import { Button } from "@/components/ui/button";
 import { APP_ROUTES } from "@/config/app.routes";
 import { EpcScanner } from "@/modules/products/components/epc-scanner";
+import { TapPayment } from "../components/tap-payment";
+import { TapCheckoutStatus } from "../components/tap-checkout-status";
+import { checkoutForOrder, doorMessage } from "../tap-checkout";
 
 import { useTapFlow } from "./use-tap-flow";
 import "./tap.css";
@@ -15,9 +17,9 @@ const money = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS
 
 export default function TapPage() {
   const { getToken, isLoaded, isSignedIn } = useAuth();
-  const { sensor, stage, reading, result, error, connection, countdown } = useTapFlow(Boolean(isLoaded && isSignedIn), getToken);
-  const [paidResult, setPaidResult] = useState<typeof result>(null);
-  const paid = result !== null && paidResult === result;
+  const { sensor, stage, reading, result, checkout, error, connection, countdown, retry } = useTapFlow(Boolean(isLoaded && isSignedIn), getToken);
+  const currentCheckout = checkoutForOrder(checkout, result?.payment_order?.id);
+  const door = currentCheckout?.door ?? result?.door ?? "unknown";
   const detected = sensor?.detected === true;
   const active = reading || (sensor?.busy && !result);
   const stageCopy = {
@@ -26,16 +28,15 @@ export default function TapPage() {
     holding: ["Carrito detectado", "Retirá las manos. La puerta se cerrará automáticamente."],
     closing: ["Cerrando la puerta", "Mantené las manos fuera de la cámara."],
     reading: ["Leyendo productos", "Estamos identificando los productos de tu carrito. Esperá un momento."],
-    reopening: ["Lectura finalizada", "Estamos abriendo la puerta y preparando tu carrito."],
-    completed: ["Preparando tu carrito", "En un momento vas a poder revisar tus productos y pagar."],
-    failed: ["No pudimos completar la lectura", "Retirá el carrito y volvé a ingresarlo para intentar de nuevo."],
+    awaitingPayment: ["Esperando el pago", "Revisá tu carrito y escaneá el QR para pagar."],
+    reopening: ["Abriendo la puerta", "Esperá la confirmación de apertura antes de retirar el carrito."],
+    completed: ["Secuencia del dispositivo finalizada", "Estamos esperando el resultado de la compra y el estado de la puerta."],
+    failed: ["No pudimos completar la lectura", "Usá Reintentar para continuar con la misma compra."],
   };
   const copy = stage && (active || stage === "failed") ? stageCopy[stage] : detected
     ? ["Carrito detectado", "Retirá las manos de la cámara. Estamos confirmando la detección."]
     : ["Ingresá el carrito hasta el fondo de la cámara", "La lectura comienza automáticamente cuando detectamos tu carrito."];
   const hasUnidentifiedProducts = result?.products.some(({ product }) => product === null) ?? false;
-  const total = (result?.products.reduce((sum, { product }) => sum + (product ? Math.round(Number(product.sale_price) * 100) : 0), 0) ?? 0) / 100;
-
   return (
     <main className="min-h-svh bg-muted/30 px-4 py-6 sm:px-8 sm:py-10">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
@@ -47,7 +48,8 @@ export default function TapPage() {
           <span className="rounded-full border bg-background px-3 py-1.5 text-xs text-muted-foreground">Caja de autoservicio</span>
         </header>
 
-        {error && <ErrorNotice message={error} />}
+        {error && <ErrorNotice message={error} onRetry={stage === "failed" && !reading ? retry : undefined} />}
+        <TapCheckoutStatus checkout={currentCheckout} stage={stage} />
 
         {active || !result ? (
           <section className="tap-stage flex min-h-[65svh] flex-col items-center justify-center rounded-3xl border bg-background px-6 py-10 text-center" aria-busy={Boolean(active)}>
@@ -95,51 +97,18 @@ export default function TapPage() {
                 <div className="space-y-2 px-6 py-14 text-center"><ShoppingBagIcon className="mx-auto mb-4 size-8 text-muted-foreground" aria-hidden="true" /><p className="font-medium">No se detectaron productos</p><p className="text-sm text-muted-foreground">Revisá la ubicación de tus productos e iniciá otra lectura.</p></div>
               )}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/20 px-6 py-4">
-                <p role="status" className="text-xs text-muted-foreground">Lectura completada · Puerta {result.door === "open" ? "abierta" : "cerrada"}</p>
-                <span className="flex items-center gap-2 text-xs text-muted-foreground"><RadioIcon className="size-4" aria-hidden="true" />Retirá y volvé a ingresar el carrito para otra lectura</span>
+                <p role="status" className="text-xs text-muted-foreground">{stage === "reopening" && !currentCheckout ? "Abriendo la puerta" : doorMessage(door)}</p>
+                <span className="flex items-center gap-2 text-xs text-muted-foreground"><RadioIcon className="size-4" aria-hidden="true" />{door === "open" && stage !== "reopening" ? "Podés retirar el carrito" : "Esperá la confirmación de apertura para retirar el carrito"}</span>
               </div>
             </section>
 
             <section className="min-w-0 rounded-3xl border bg-background p-6 sm:p-8" aria-labelledby="payment-title">
               <p className="mb-2 text-xs font-medium tracking-widest text-muted-foreground">02 / PAGO</p>
-              <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="payment-title" className="text-xl font-semibold">Resumen de pago</h2><span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">Simulación</span></div>
-              <div className="my-8 flex flex-wrap items-end justify-between gap-4 border-y py-6"><span className="text-sm text-muted-foreground">Total</span><span className="break-all text-3xl font-semibold tracking-tight tabular-nums">{hasUnidentifiedProducts ? "Pendiente" : money.format(total)}</span></div>
-              {hasUnidentifiedProducts && <p role="status" className="mb-6 text-sm text-destructive">Hay etiquetas sin un producto asociado. Revisá sus EPC e iniciá una nueva lectura antes de pagar.</p>}
-              <div className="mb-6 flex flex-col items-center gap-3 rounded-2xl border bg-muted/20 p-5">
-                <DemoQr />
-                <p className="text-sm font-medium">Escaneá para pagar</p>
-                <p className="max-w-60 text-center text-xs text-muted-foreground">QR de demostración. Usá el botón para simular el pago.</p>
-              </div>
-              <div className="mb-6 flex items-center gap-3 rounded-xl border bg-muted/20 p-4"><CreditCardIcon className="size-5 text-muted-foreground" aria-hidden="true" /><div><p className="text-sm font-medium">Pago de prueba</p><p className="text-xs text-muted-foreground">Sin ingresar datos de una tarjeta.</p></div></div>
-              <Button className="w-full" size="lg" disabled={paid || hasUnidentifiedProducts || result.products.length === 0} onClick={() => setPaidResult(result)}>
-                {paid ? <CheckIcon aria-hidden="true" /> : <CreditCardIcon aria-hidden="true" />}{paid ? "Pago simulado completado" : "Simular pago"}
-              </Button>
-              <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">Esta prueba no realiza ningún cobro.</p>
-              {paid && <p role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">¡Listo! Tu pago de prueba se completó correctamente.</p>}
+              <TapPayment key={result.payment_order?.id ?? "no-payment-order"} order={result.payment_order} blocked={hasUnidentifiedProducts || result.products.length === 0} />
             </section>
           </div>
         )}
       </div>
     </main>
   );
-}
-
-
-function DemoQr() {
-  // Decorative QR pattern only; it contains no payment link or payment data.
-  const size = 29;
-  const finders = [[0, 0], [22, 0], [0, 22]];
-  const cells = [];
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const finder = finders.find(([fx, fy]) => x >= fx - 1 && x <= fx + 7 && y >= fy - 1 && y <= fy + 7);
-      let filled;
-      if (finder) {
-        const dx = x - finder[0], dy = y - finder[1];
-        filled = dx >= 0 && dx < 7 && dy >= 0 && dy < 7 && (dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4));
-      } else filled = ((x * 17 + y * 31 + x * y * 7) % 11) < 5;
-      if (filled) cells.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />);
-    }
-  }
-  return <svg role="img" aria-label="QR simulado de pago, sin validez para realizar cobros" viewBox="-4 -4 37 37" className="size-48 rounded-xl bg-white p-2 text-black"><g fill="currentColor">{cells}</g></svg>;
 }

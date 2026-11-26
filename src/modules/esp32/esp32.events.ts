@@ -1,9 +1,10 @@
 import { ApiError } from "@/lib/api";
-import type { FlowStage, SensorState } from "./esp32.types.ts";
+import type { CheckoutEvent, FlowStage, SensorState } from "./esp32.types.ts";
 
 export type Esp32Event =
   | { type: "sensor"; data: SensorState }
   | { type: "flow"; data: { stage: FlowStage } }
+  | { type: "checkout"; data: CheckoutEvent }
   | { type: "hardwareError"; data: { message: string } };
 
 // Read lines incrementally: both UTF-8 characters and CRLF may span chunks.
@@ -22,10 +23,11 @@ export async function readSensorEvents(token: string, signal: AbortSignal, onEve
   let buffer = "";
   let type = "message";
   let data: string[] = [];
-  onOpen?.();
+  const cancel = () => { void reader.cancel().catch(() => {}); };
+  signal.addEventListener("abort", cancel, { once: true });
   function line(value: string) {
     if (!value) {
-      if (data.length && ["sensor", "flow", "hardwareError"].includes(type)) {
+      if (data.length && ["sensor", "flow", "checkout", "hardwareError"].includes(type)) {
         onEvent({ type, data: JSON.parse(data.join("\n")) } as Esp32Event);
       }
       type = "message";
@@ -34,17 +36,20 @@ export async function readSensorEvents(token: string, signal: AbortSignal, onEve
     else if (value.startsWith("data:")) data.push(value.slice(5).replace(/^ /, ""));
   }
   try {
+    signal.throwIfAborted();
+    onOpen?.();
     while (!signal.aborted) {
       const { done, value } = await reader.read();
-      if (done) break;
+      if (done || signal.aborted) break;
       buffer += decoder.decode(value, { stream: true });
       let end: number;
-      while ((end = buffer.indexOf("\n")) !== -1) {
+      while (!signal.aborted && (end = buffer.indexOf("\n")) !== -1) {
         line(buffer.slice(0, end).replace(/\r$/, ""));
         buffer = buffer.slice(end + 1);
       }
     }
   } finally {
+    signal.removeEventListener("abort", cancel);
     await reader.cancel().catch(() => {});
     reader.releaseLock();
   }

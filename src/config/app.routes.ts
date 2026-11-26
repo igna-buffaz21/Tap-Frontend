@@ -9,5 +9,10 @@ export const APP_ROUTES = {
     root: "/panel",
     products: "/panel/products",
     categories: "/panel/product-categories",
+    sales: "/panel/sales",
+    stock: "/panel/stock",
+    stockProducts: "/panel/stock/products",
+    stockCategories: "/panel/stock/categories",
+    stockMovements: "/panel/stock/movements",
   },
 } as const;

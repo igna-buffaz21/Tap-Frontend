@@ -8,6 +8,11 @@ import PanelHomePage from "@/modules/panel/pages/panel-home.page";
 import ProductsPage from "@/modules/products/pages/products.page";
 import CategoriesPage from "@/modules/product-categories/pages/categories.page";
 import TapPage from "@/modules/tap/pages/tap.page";
+import SalesPage from "@/modules/sales/pages/sales.page";
+import StockPage from "@/modules/stock/pages/stock.page";
+import StockProductsPage from "@/modules/stock/pages/products.page";
+import StockCategoriesPage from "@/modules/stock/pages/categories.page";
+import StockMovementsPage from "@/modules/stock/pages/movements.page";
 
 export default function App() {
   return (
@@ -19,6 +24,11 @@ export default function App() {
           <Route index element={<PanelHomePage />} />
           <Route path={APP_ROUTES.panel.products} element={<ProductsPage />} />
           <Route path={APP_ROUTES.panel.categories} element={<CategoriesPage />} />
+          <Route path={APP_ROUTES.panel.sales} element={<SalesPage />} />
+          <Route path={APP_ROUTES.panel.stock} element={<StockPage />} />
+          <Route path={APP_ROUTES.panel.stockProducts} element={<StockProductsPage />} />
+          <Route path={APP_ROUTES.panel.stockCategories} element={<StockCategoriesPage />} />
+          <Route path={APP_ROUTES.panel.stockMovements} element={<StockMovementsPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to={APP_ROUTES.panel.root} replace />} />

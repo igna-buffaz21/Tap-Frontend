@@ -13,8 +13,9 @@ registerHooks({
 
 const { esp32Service } = await import("../src/modules/esp32/esp32.service.ts");
 afterEach(() => mock.restoreAll());
+const purchase = { branchId: 2, key: "7b30b8f2-26b4-4e78-91c6-c42f905eab13" };
 
-test("ejecuta run-flow con un único POST autenticado sin body y conserva productos, precios y EPC", async () => {
+test("ejecuta run-flow con UUID estable, sucursal y autenticación y conserva el carrito", async () => {
   const response = {
     products: [
       { epc: "CAFE00000001000000000002", product: { id: "12", name: "Café", sale_price: "2500.0000" } },
@@ -27,24 +28,50 @@ test("ejecuta run-flow con un único POST autenticado sin body y conserva produc
   const fetchMock = mock.method(globalThis, "fetch", async (url, options) => {
     assert.equal(url, "/esp32/run-flow");
     assert.equal(options.method, "POST");
-    assert.deepEqual(options.headers, { Authorization: "Bearer clerk-token" });
-    assert.equal(options.body, undefined);
+    assert.deepEqual(options.headers, { Authorization: "Bearer clerk-token", "Content-Type": "application/json", "X-Idempotency-Key": purchase.key });
+    assert.deepEqual(JSON.parse(options.body), { branch_id: 2 });
     assert.equal(options.signal, controller.signal);
     return Response.json(response);
   });
-  assert.deepEqual(await esp32Service.runFlow("clerk-token", controller.signal), response);
+  assert.deepEqual(await esp32Service.runFlow("clerk-token", purchase, controller.signal), response);
   assert.equal(fetchMock.mock.callCount(), 1);
 });
 
 test("run-flow conserva un carrito vacío", async () => {
   const response = { products: [], total: 0, door: "open" };
   mock.method(globalThis, "fetch", async () => Response.json(response));
-  assert.deepEqual(await esp32Service.runFlow("clerk-token"), response);
+  assert.deepEqual(await esp32Service.runFlow("clerk-token", purchase), response);
+});
+
+test("run-flow conserva la orden real, productos numéricos y datos de checkout sin crear otra venta", async () => {
+  const product = { id: 9, business_id: 1, category_id: null, name: "Café", description: "Café molido 250 g", sku: "CAF-001", unit: "unit", cost_price: 300, sale_price: 500, status: "ACTIVE" };
+  const response = {
+    products: [{ epc: "CAFE00000001000000000001", product }], total: 1, door: "open",
+    payment_order: {
+      id: "171f2ac2-5c0a-497a-b6db-1964798d163e", order_id: "ORDTST01", payment_id: "PAY01",
+      external_reference: "TAP-45bf6f50", amount: "500.00", accredited_amount: "0.00", currency: "ARS",
+      status: "created", status_detail: "created", accredited: false, payment_method: null,
+      expires_at: "2026-11-26T15:05:00.000Z", accredited_at: null,
+      qr_data: "000201010212-CONTENIDO_MERCADO_PAGO", qr_image: null,
+      checkout: {
+        payment_id: 11, sale_id: 10, branch_id: 2, created_by: 7, sale_status: "OPEN", payment_status: "PENDING", amount: "500.00",
+        items: [{ product_id: 9, quantity: 1, unit_price: 500, subtotal: 500, rfid_epcs: ["CAFE00000001000000000001"], product }],
+        status: "pending", success: false,
+      },
+      created_at: "2026-11-26T15:00:00.000Z", updated_at: "2026-11-26T15:00:00.000Z",
+    },
+  };
+  const fetchMock = mock.method(globalThis, "fetch", async (url) => {
+    assert.equal(url, "/esp32/run-flow");
+    return Response.json(response);
+  });
+  assert.deepEqual(await esp32Service.runFlow("token", purchase), response);
+  assert.equal(fetchMock.mock.callCount(), 1);
 });
 
 test("run-flow sin sesión no envía órdenes al hardware", async () => {
   const fetchMock = mock.method(globalThis, "fetch");
-  await assert.rejects(esp32Service.runFlow(""), { status: 401 });
+  await assert.rejects(esp32Service.runFlow("", purchase), { status: 401 });
   assert.equal(fetchMock.mock.callCount(), 0);
 });
 
@@ -54,10 +81,34 @@ test("run-flow informa lector ocupado y fallos del hardware sin reintentar", asy
     [503, "No se pudo completar el recorrido. Revisá la conexión del ESP32 y volvé a intentar."],
   ]) {
     const fetchMock = mock.method(globalThis, "fetch", async () => Response.json({ message: "Error" }, { status }));
-    await assert.rejects(esp32Service.runFlow("clerk-token"), { status, message });
+    await assert.rejects(esp32Service.runFlow("clerk-token", purchase), { status, message });
     assert.equal(fetchMock.mock.callCount(), 1);
     mock.restoreAll();
   }
+});
+
+test("reintentar una compra conserva su UUID y sucursal; una compra nueva usa otra clave", async () => {
+  const requests = [];
+  mock.method(globalThis, "fetch", async (_url, options) => {
+    requests.push({ key: options.headers["X-Idempotency-Key"], body: JSON.parse(options.body) });
+    if (requests.length === 1) throw new TypeError("Failed to fetch");
+    return Response.json({ products: [], total: 0, door: "open" });
+  });
+  await assert.rejects(esp32Service.runFlow("token", purchase));
+  await esp32Service.runFlow("new-token", purchase);
+  const newPurchase = { branchId: 2, key: crypto.randomUUID() };
+  await esp32Service.runFlow("token", newPurchase);
+  assert.deepEqual(requests[0], requests[1]);
+  assert.notEqual(requests[1].key, requests[2].key);
+  assert.deepEqual(requests[2].body, { branch_id: 2 });
+});
+
+test("sin sucursal o UUID válidos no inicia el hardware", async () => {
+  const fetchMock = mock.method(globalThis, "fetch");
+  for (const invalid of [{ ...purchase, branchId: 0 }, { ...purchase, branchId: null }, { ...purchase, key: "" }, { ...purchase, key: "not-a-uuid" }]) {
+    await assert.rejects(esp32Service.runFlow("token", invalid), { status: 400 });
+  }
+  assert.equal(fetchMock.mock.callCount(), 0);
 });
 
 test("lee una etiqueta mediante un único POST autenticado sin body ni parámetros", async () => {
@@ -145,6 +196,31 @@ test("SSE sin token no abre una conexión y conserva errores de autorización", 
   await assert.rejects(readSensorEvents("", new AbortController().signal, () => {}), { status: 401 });
   assert.equal(fetchMock.mock.callCount(), 0);
   await assert.rejects(readSensorEvents("token", new AbortController().signal, () => {}), { status: 403 });
+});
+
+test("SSE informa awaitingPayment y todos los checkout, incluida la apertura posterior al error", async () => {
+  const events = [
+    { type: "flow", data: { stage: "awaitingPayment" } },
+    { type: "checkout", data: { stage: "error", message: "El pago no se completó.", order_id: "local-order", door: "unknown" } },
+    { type: "flow", data: { stage: "reopening" } },
+    { type: "checkout", data: { stage: "error", message: "Operación cancelada. Puerta abierta.", order_id: "local-order", door: "open" } },
+    { type: "flow", data: { stage: "completed" } },
+    { type: "checkout", data: { stage: "completed", message: "Compra completada. Puerta abierta.", order_id: "next-order", door: "open" } },
+    { type: "checkout", data: { stage: "error", message: "Error previo a la orden.", order_id: null, door: "closed" } },
+  ];
+  const text = events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event.data)}\n\nevent: heartbeat\ndata: {}\n\n`).join("");
+  mock.method(globalThis, "fetch", async () => new Response(text));
+  const received = [];
+  await readSensorEvents("token", new AbortController().signal, (event) => received.push(event));
+  assert.deepEqual(received, events);
+});
+
+test("SSE del sensor cancela la lectura pendiente al salir de tap", async () => {
+  const controller = new AbortController();
+  let cancelled = false;
+  mock.method(globalThis, "fetch", async () => new Response(new ReadableStream({ cancel() { cancelled = true; } })));
+  await readSensorEvents("token", controller.signal, () => assert.fail("No debe emitir eventos"), () => controller.abort());
+  assert.equal(cancelled, true);
 });
 
 test("SSE libera el reader cuando el handler corta por un error del hardware", async () => {

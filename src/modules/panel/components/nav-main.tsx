@@ -1,4 +1,4 @@
-import { ChevronRightIcon, PackageIcon } from "lucide-react";
+import { BoxesIcon, ChevronRightIcon, PackageIcon, ReceiptTextIcon } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { APP_ROUTES } from "@/config/app.routes";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -7,6 +7,11 @@ import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarM
 const items = [
   { title: "Productos", url: APP_ROUTES.panel.products },
   { title: "Categorías", url: APP_ROUTES.panel.categories },
+];
+
+const stockItems = [
+  { title: "Existencias", url: APP_ROUTES.panel.stock },
+  { title: "Movimientos", url: APP_ROUTES.panel.stockMovements },
 ];
 
 export function NavMain() {
@@ -19,5 +24,11 @@ export function NavMain() {
         {items.map((item) => <SidebarMenuSubItem key={item.url}><SidebarMenuSubButton asChild isActive={pathname === item.url}><NavLink to={item.url} onClick={() => setOpenMobile(false)}>{item.title}</NavLink></SidebarMenuSubButton></SidebarMenuSubItem>)}
       </SidebarMenuSub></CollapsibleContent>
     </SidebarMenuItem>
-  </Collapsible></SidebarMenu></SidebarGroup>;
+  </Collapsible>
+    <SidebarMenuItem><SidebarMenuButton asChild tooltip="Ventas" isActive={pathname === APP_ROUTES.panel.sales}><NavLink to={APP_ROUTES.panel.sales} onClick={() => setOpenMobile(false)}><ReceiptTextIcon /><span>Ventas</span></NavLink></SidebarMenuButton></SidebarMenuItem>
+    <Collapsible asChild defaultOpen className="group/collapsible"><SidebarMenuItem>
+      <CollapsibleTrigger asChild><SidebarMenuButton tooltip="Stock" isActive={pathname.startsWith(APP_ROUTES.panel.stock)}><BoxesIcon /><span>Stock</span><ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" /></SidebarMenuButton></CollapsibleTrigger>
+      <CollapsibleContent><SidebarMenuSub>{stockItems.map((item) => <SidebarMenuSubItem key={item.url}><SidebarMenuSubButton asChild isActive={pathname === item.url}><NavLink to={item.url} onClick={() => setOpenMobile(false)}>{item.title}</NavLink></SidebarMenuSubButton></SidebarMenuSubItem>)}</SidebarMenuSub></CollapsibleContent>
+    </SidebarMenuItem></Collapsible>
+  </SidebarMenu></SidebarGroup>;
 }

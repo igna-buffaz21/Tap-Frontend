@@ -1,7 +1,14 @@
 import { apiRequest, ApiError } from "@/lib/api";
-import type { ReadTagResponse, RunFlowResponse } from "./esp32.types";
+import type { DoorState, ReadTagResponse, RunFlowResponse } from "./esp32.types";
 
 export const esp32Service = {
+  async setDoor(token: string, state: Exclude<DoorState, "unknown">, signal?: AbortSignal): Promise<unknown> {
+    return apiRequest<unknown>("/esp32/door", token, {
+      method: "POST",
+      body: { state },
+      signal,
+    });
+  },
   async runFlow(token: string, purchase: { branchId: number; key: string }, signal?: AbortSignal): Promise<RunFlowResponse> {
     if (!Number.isSafeInteger(purchase.branchId) || purchase.branchId <= 0) {
       throw new ApiError("Tu cuenta no tiene una sucursal válida asignada.", 400);

@@ -13,6 +13,7 @@ import StockPage from "@/modules/stock/pages/stock.page";
 import StockProductsPage from "@/modules/stock/pages/products.page";
 import StockCategoriesPage from "@/modules/stock/pages/categories.page";
 import StockMovementsPage from "@/modules/stock/pages/movements.page";
+import DoorControlPage from "@/modules/esp32/pages/door-control.page";
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
           <Route path={APP_ROUTES.panel.products} element={<ProductsPage />} />
           <Route path={APP_ROUTES.panel.categories} element={<CategoriesPage />} />
           <Route path={APP_ROUTES.panel.sales} element={<SalesPage />} />
+          <Route path={APP_ROUTES.panel.door} element={<DoorControlPage />} />
           <Route path={APP_ROUTES.panel.stock} element={<StockPage />} />
           <Route path={APP_ROUTES.panel.stockProducts} element={<StockProductsPage />} />
           <Route path={APP_ROUTES.panel.stockCategories} element={<StockCategoriesPage />} />

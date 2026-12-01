@@ -10,6 +10,7 @@ export const APP_ROUTES = {
     products: "/panel/products",
     categories: "/panel/product-categories",
     sales: "/panel/sales",
+    door: "/panel/door",
     stock: "/panel/stock",
     stockProducts: "/panel/stock/products",
     stockCategories: "/panel/stock/categories",

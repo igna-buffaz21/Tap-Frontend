@@ -1,4 +1,4 @@
-import { BoxesIcon, ChevronRightIcon, PackageIcon, ReceiptTextIcon } from "lucide-react";
+import { BoxesIcon, ChevronRightIcon, DoorOpenIcon, PackageIcon, ReceiptTextIcon } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { APP_ROUTES } from "@/config/app.routes";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -30,5 +30,6 @@ export function NavMain() {
       <CollapsibleTrigger asChild><SidebarMenuButton tooltip="Stock" isActive={pathname.startsWith(APP_ROUTES.panel.stock)}><BoxesIcon /><span>Stock</span><ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" /></SidebarMenuButton></CollapsibleTrigger>
       <CollapsibleContent><SidebarMenuSub>{stockItems.map((item) => <SidebarMenuSubItem key={item.url}><SidebarMenuSubButton asChild isActive={pathname === item.url}><NavLink to={item.url} onClick={() => setOpenMobile(false)}>{item.title}</NavLink></SidebarMenuSubButton></SidebarMenuSubItem>)}</SidebarMenuSub></CollapsibleContent>
     </SidebarMenuItem></Collapsible>
+    <SidebarMenuItem><SidebarMenuButton asChild tooltip="Control de puerta" isActive={pathname === APP_ROUTES.panel.door}><NavLink to={APP_ROUTES.panel.door} onClick={() => setOpenMobile(false)}><DoorOpenIcon /><span>Control de puerta</span></NavLink></SidebarMenuButton></SidebarMenuItem>
   </SidebarMenu></SidebarGroup>;
 }

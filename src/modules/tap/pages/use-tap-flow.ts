@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, errorMessage } from "@/lib/api";
 import { authService, AuthServiceError } from "@/modules/auth/auth.service";
 import { readSensorEvents } from "@/modules/esp32/esp32.events";
@@ -17,6 +17,11 @@ export function useTapFlow(enabled: boolean, getToken: () => Promise<string | nu
   const purchase = useRef<{ key: string; branchId: number | null; completed: boolean; orderId?: string } | null>(null);
   const retryRef = useRef<(() => void) | null>(null);
 
+  const outcomeLock = useRef(false);
+  const holdOutcome = useCallback(() => { outcomeLock.current = true; }, []);
+  const resetRef = useRef<(() => void) | null>(null);
+  const reset = useCallback(() => resetRef.current?.(), []);
+
   useEffect(() => {
     if (stage !== "holding") return;
     const until = Date.now() + 3000;
@@ -31,13 +36,15 @@ export function useTapFlow(enabled: boolean, getToken: () => Promise<string | nu
     }
     const controller = new AbortController();
     const { signal } = controller;
+    let generation = 0;
     let running = false;
     let consumed = false;
     let latest: SensorState | null = null;
 
     async function run(retry = false) {
-      if (signal.aborted || running) return;
-      if (retry ? purchase.current?.completed === true : consumed || !latest?.ready || latest.busy) return;
+      if (signal.aborted || running || outcomeLock.current) return;
+      if (retry ? purchase.current?.completed === true : consumed || latest?.detected !== true || !latest.ready || latest.busy) return;
+      const runGeneration = generation;
       consumed = true;
       running = true;
       setReading(true);
@@ -48,7 +55,7 @@ export function useTapFlow(enabled: boolean, getToken: () => Promise<string | nu
       let succeeded = false;
       try {
         const token = await getToken();
-        if (signal.aborted) return;
+        if (signal.aborted || runGeneration !== generation) return;
         if (!token) throw new ApiError("Tu sesión venció. Volvé a iniciar sesión.", 401);
         if (!purchase.current || purchase.current.completed) {
           purchase.current = { key: crypto.randomUUID(), branchId: null, completed: false };
@@ -56,7 +63,7 @@ export function useTapFlow(enabled: boolean, getToken: () => Promise<string | nu
         const currentPurchase = purchase.current;
         if (currentPurchase.branchId === null) {
           const user = await authService.getAuth(token, signal);
-          if (signal.aborted) return;
+          if (signal.aborted || runGeneration !== generation) return;
           if (user.status !== "active") throw new ApiError("Tu cuenta no está activa.", 403);
           const branchId = user.branch_id;
           if (branchId === null || !Number.isSafeInteger(branchId) || branchId <= 0) {
@@ -66,13 +73,13 @@ export function useTapFlow(enabled: boolean, getToken: () => Promise<string | nu
         }
         const response = await esp32Service.runFlow(token, { key: currentPurchase.key, branchId: currentPurchase.branchId }, signal);
         succeeded = true;
-        if (!signal.aborted) {
+        if (!signal.aborted && runGeneration === generation) {
           currentPurchase.completed = true;
           currentPurchase.orderId = response.payment_order?.id;
           setResult(response);
         }
       } catch (error) {
-        if (!signal.aborted) {
+        if (!signal.aborted && runGeneration === generation) {
           setError(error instanceof AuthServiceError
             ? error.status === 401 ? "No se pudo validar tu sesión. Volvé a iniciar sesión." : error.message
             : errorMessage(error));
@@ -80,17 +87,30 @@ export function useTapFlow(enabled: boolean, getToken: () => Promise<string | nu
         }
       } finally {
         running = false;
-        if (!signal.aborted) {
+        if (!signal.aborted && runGeneration === generation) {
           setReading(false);
           if (succeeded) void run();
         }
       }
     }
     retryRef.current = () => { void run(true); };
+    resetRef.current = () => {
+      generation += 1;
+      setReading(false);
+      outcomeLock.current = false;
+      purchase.current = null;
+      setResult(null);
+      setCheckout(null);
+      setStage(null);
+      setError(null);
+      setCountdown(3);
+      // A new purchase requires a new positive sensor detection.
+    };
 
     async function connect() {
       let failures = 0;
       while (!signal.aborted) {
+        setSensor(null);
         try {
           const token = await getToken();
           if (signal.aborted) return;
@@ -119,6 +139,7 @@ export function useTapFlow(enabled: boolean, getToken: () => Promise<string | nu
           });
         } catch (error) {
           if (signal.aborted) return;
+          setSensor(null);
           if (error instanceof ApiError) {
             setError(errorMessage(error));
             if (error.status === 401 || error.status === 403) {
@@ -129,6 +150,7 @@ export function useTapFlow(enabled: boolean, getToken: () => Promise<string | nu
         }
         if (signal.aborted) return;
         latest = null;
+        setSensor(null);
         setConnection("Conexión interrumpida · Reconectando");
         const delay = Math.min(1000 * 2 ** failures++, 15000);
         await new Promise<void>((resolve) => {
@@ -139,8 +161,8 @@ export function useTapFlow(enabled: boolean, getToken: () => Promise<string | nu
       }
     }
     void connect();
-    return () => { retryRef.current = null; controller.abort(); };
+    return () => { retryRef.current = null; resetRef.current = null; controller.abort(); };
   }, [enabled, getToken]);
 
-  return { sensor, stage, reading, result, checkout, error, connection, countdown, retry: () => retryRef.current?.() };
+  return { sensor, stage, reading, result, checkout, error, connection, countdown, reset, holdOutcome, retry: () => retryRef.current?.() };
 }

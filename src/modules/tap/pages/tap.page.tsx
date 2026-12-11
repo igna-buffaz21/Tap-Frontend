@@ -1,13 +1,20 @@
+import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/react";
 import { ArrowRightIcon, CheckIcon, RadioIcon, ShoppingBagIcon, ShoppingCartIcon, ShieldCheckIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { ErrorNotice } from "@/components/catalog/catalog-controls";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { APP_ROUTES } from "@/config/app.routes";
 import { EpcScanner } from "@/modules/products/components/epc-scanner";
+import { TapPurchaseDialog } from "../components/tap-purchase-dialog";
+import { canReturnAfterCartRemoval, tapPurchaseOutcome } from "../tap-checkout";
+import { tapPaymentState } from "../tap-payment";
+import { usePaymentEvents } from "../use-payment-events";
 import { TapPayment } from "../components/tap-payment";
 import { TapCheckoutStatus } from "../components/tap-checkout-status";
+import { groupCartProducts } from "../tap-cart";
 import { checkoutForOrder, doorMessage } from "../tap-checkout";
 
 import { useTapFlow } from "./use-tap-flow";
@@ -17,9 +24,20 @@ const money = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS
 
 export default function TapPage() {
   const { getToken, isLoaded, isSignedIn } = useAuth();
-  const { sensor, stage, reading, result, checkout, error, connection, countdown, retry } = useTapFlow(Boolean(isLoaded && isSignedIn), getToken);
+  const { sensor, stage, reading, result, checkout, error, connection, countdown, retry, reset, holdOutcome } = useTapFlow(Boolean(isLoaded && isSignedIn), getToken);
+  const { update, connection: paymentConnection } = usePaymentEvents(result?.payment_order?.id);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const order = result?.payment_order;
+  const payment = order ? { ...order, ...update, checkout: update ? update.checkout : order.checkout } : order;
   const currentCheckout = checkoutForOrder(checkout, result?.payment_order?.id);
+  const outcome = tapPurchaseOutcome(tapPaymentState(payment, now), currentCheckout);
   const door = currentCheckout?.door ?? result?.door ?? "unknown";
+  const sensorConnected = connection === "Sensor conectado";
+  const cartRemoved = canReturnAfterCartRemoval(sensor, sensorConnected, door);
   const detected = sensor?.detected === true;
   const active = reading || (sensor?.busy && !result);
   const stageCopy = {
@@ -36,23 +54,25 @@ export default function TapPage() {
   const copy = stage && (active || stage === "failed") ? stageCopy[stage] : detected
     ? ["Carrito detectado", "Retirá las manos de la cámara. Estamos confirmando la detección."]
     : ["Ingresá el carrito hasta el fondo de la cámara", "La lectura comienza automáticamente cuando detectamos tu carrito."];
+  const cartRows = groupCartProducts(result?.products ?? []);
   const hasUnidentifiedProducts = result?.products.some(({ product }) => product === null) ?? false;
   return (
-    <main className="min-h-svh bg-muted/30 px-4 py-6 sm:px-8 sm:py-10">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-6">
+    <main className="tap-screen bg-muted/30">
+      <div className="tap-shell">
+        <header className="tap-header flex items-center justify-between gap-4 border-b bg-background">
           <div className="flex items-center gap-3">
             <div className="flex size-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><ShoppingBagIcon className="size-5" aria-hidden="true" /></div>
             <div><h1 className="text-2xl font-semibold tracking-tight">Tap</h1><p className="text-sm text-muted-foreground">Tu compra, en un solo paso.</p></div>
           </div>
-          <span className="rounded-full border bg-background px-3 py-1.5 text-xs text-muted-foreground">Caja de autoservicio</span>
+          <span className="rounded-full border bg-background px-3 py-1.5 text-xs text-muted-foreground">Caja 01</span>
         </header>
 
-        {error && <ErrorNotice message={error} onRetry={stage === "failed" && !reading ? retry : undefined} />}
-        <TapCheckoutStatus checkout={currentCheckout} stage={stage} />
+        {outcome && <TapPurchaseDialog outcome={outcome} onComplete={reset} onShow={holdOutcome} door={door} cartRemoved={cartRemoved} sensorConnected={sensorConnected} />}
+        {!outcome && error && <ErrorNotice message={error} onRetry={stage === "failed" && !reading ? retry : undefined} />}
+        {!outcome && <TapCheckoutStatus checkout={currentCheckout} stage={stage} />}
 
         {active || !result ? (
-          <section className="tap-stage flex min-h-[65svh] flex-col items-center justify-center rounded-3xl border bg-background px-6 py-10 text-center" aria-busy={Boolean(active)}>
+          <section className="tap-stage flex flex-1 flex-col items-center justify-center bg-background px-6 py-10 text-center" aria-busy={Boolean(active)}>
             <span className="flex items-center gap-2 text-xs font-medium tracking-widest text-muted-foreground">
               <span className={`size-2 rounded-full ${connection === "Sensor conectado" ? "bg-emerald-500 motion-safe:animate-pulse" : "bg-amber-500"}`} />
               {isSignedIn ? connection : "Iniciá sesión para conectar el sensor"}
@@ -77,34 +97,44 @@ export default function TapPage() {
             </div>
           </section>
         ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-            <section className="min-w-0 overflow-hidden rounded-3xl border bg-background" aria-labelledby="cart-title">
+          <div className="tap-checkout">
+            <section className="tap-cart-panel bg-background" aria-labelledby="cart-title">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b p-6">
-                <div><p className="mb-2 text-xs font-medium tracking-widest text-muted-foreground">01 / TU COMPRA</p><h2 id="cart-title" className="text-xl font-semibold">Tu carrito</h2></div>
+                <div className="flex items-center gap-3"><ShoppingCartIcon className="size-6 text-muted-foreground" aria-hidden="true" /><h2 id="cart-title" className="text-2xl font-semibold tracking-tight">Tu carrito</h2></div>
                 <span className="rounded-full bg-muted px-3 py-1 text-sm">{result.total} {result.total === 1 ? "producto" : "productos"}</span>
               </div>
               {result.products.length > 0 ? (
-                <ul className="divide-y px-6">
-                  {result.products.map(({ epc, product }, index) => (
-                    <li key={`${epc}-${index}`} className="flex items-start gap-4 py-5">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-sm font-medium tabular-nums">{String(index + 1).padStart(2, "0")}</span>
-                      <div className="min-w-0 flex-1 space-y-1"><p className="break-words text-sm font-medium">{product?.name ?? "Producto no identificado"}</p><code className="block break-all text-xs text-muted-foreground">EPC: {epc}</code><p className="text-sm font-medium tabular-nums sm:hidden">{product ? money.format(Number(product.sale_price)) : "Precio no disponible"}</p></div>
-                      <p className="hidden shrink-0 text-sm font-medium tabular-nums sm:block">{product ? money.format(Number(product.sale_price)) : "Precio no disponible"}</p>
-                    </li>
-                  ))}
-                </ul>
+                <div className="tap-products px-6">
+                  <table className="w-full table-fixed text-left">
+                    <thead className="sticky top-0 bg-background text-xs text-muted-foreground">
+                      <tr className="border-b">
+                        <th scope="col" className="py-4 pr-3 font-medium">Producto</th>
+                        <th scope="col" className="w-20 py-4 text-center font-medium">Cantidad</th>
+                        <th scope="col" className="w-28 py-4 pl-3 text-right font-medium sm:w-36">Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {cartRows.map(({ key, product, quantity, subtotal }) => (
+                        <tr key={key}>
+                          <td className="break-words py-6 pr-3 text-lg font-medium">{product?.name ?? "Producto no identificado"}</td>
+                          <td className="py-6 text-center text-lg font-medium tabular-nums">{quantity}</td>
+                          <td className="break-words py-6 pl-3 text-right text-lg font-semibold tabular-nums">{subtotal !== null ? money.format(subtotal) : "Precio no disponible"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               ) : (
-                <div className="space-y-2 px-6 py-14 text-center"><ShoppingBagIcon className="mx-auto mb-4 size-8 text-muted-foreground" aria-hidden="true" /><p className="font-medium">No se detectaron productos</p><p className="text-sm text-muted-foreground">Revisá la ubicación de tus productos e iniciá otra lectura.</p></div>
+                <div className="flex-1 content-center space-y-2 px-6 py-14 text-center"><ShoppingBagIcon className="mx-auto mb-4 size-8 text-muted-foreground" aria-hidden="true" /><p className="font-medium">No se detectaron productos</p><p className="text-sm text-muted-foreground">Revisá la ubicación de tus productos e iniciá otra lectura.</p></div>
               )}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/20 px-6 py-4">
-                <p role="status" className="text-xs text-muted-foreground">{stage === "reopening" && !currentCheckout ? "Abriendo la puerta" : doorMessage(door)}</p>
+              <div className="mt-auto flex shrink-0 flex-wrap items-center justify-between gap-3 border-t bg-muted/20 px-6 py-5">
+                <Badge role="status" variant={door === "closed" ? "destructive" : "secondary"} className="h-auto px-3 py-1.5">{stage === "reopening" && !currentCheckout ? "Abriendo la puerta" : doorMessage(door)}</Badge>
                 <span className="flex items-center gap-2 text-xs text-muted-foreground"><RadioIcon className="size-4" aria-hidden="true" />{door === "open" && stage !== "reopening" ? "Podés retirar el carrito" : "Esperá la confirmación de apertura para retirar el carrito"}</span>
               </div>
             </section>
 
-            <section className="min-w-0 rounded-3xl border bg-background p-6 sm:p-8" aria-labelledby="payment-title">
-              <p className="mb-2 text-xs font-medium tracking-widest text-muted-foreground">02 / PAGO</p>
-              <TapPayment key={result.payment_order?.id ?? "no-payment-order"} order={result.payment_order} blocked={hasUnidentifiedProducts || result.products.length === 0} />
+            <section className="tap-payment-panel bg-background" aria-labelledby="payment-title">
+              <TapPayment key={result.payment_order?.id ?? "no-payment-order"} order={result.payment_order} blocked={hasUnidentifiedProducts || result.products.length === 0} update={update} connection={paymentConnection} now={now} />
             </section>
           </div>
         )}

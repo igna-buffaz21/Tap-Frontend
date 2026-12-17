@@ -1,4 +1,3 @@
-import { Package2Icon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuthUser } from "@/modules/auth/auth.context";
 import { APP_ROUTES } from "@/config/app.routes";
@@ -8,14 +7,13 @@ import { NavUser } from "./nav-user";
 
 export function PanelSidebar() {
   const user = useAuthUser();
-  return <Sidebar collapsible="icon">
-    <SidebarHeader>
-      <SidebarMenu><SidebarMenuItem><SidebarMenuButton size="lg" asChild><Link to={APP_ROUTES.panel.root}>
-        <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground"><Package2Icon className="size-4" /></div>
-        <div className="grid flex-1 text-left text-sm leading-tight"><span className="truncate font-medium">Tap</span><span className="truncate text-xs text-muted-foreground">Administración</span></div>
+  return <Sidebar variant="inset" collapsible="icon">
+    <SidebarHeader className="border-b border-sidebar-border px-4 py-4 group-data-[collapsible=icon]:p-2">
+      <SidebarMenu><SidebarMenuItem><SidebarMenuButton size="lg" className="h-16 justify-center rounded-xl p-2 group-data-[collapsible=icon]:p-0!" asChild><Link to={APP_ROUTES.panel.root} aria-label="Luggo Box · Inicio del panel">
+        <img src="/logo6.svg" alt="Luggo Box" width={1586} height={358} className="h-auto w-52 max-w-full object-contain" />
       </Link></SidebarMenuButton></SidebarMenuItem></SidebarMenu>
     </SidebarHeader>
-    <SidebarContent><NavMain /></SidebarContent>
+    <SidebarContent className="pt-3"><NavMain /></SidebarContent>
     <SidebarFooter><NavUser user={{ name: user.name, email: user.email, avatar: user.photoUrl }} /></SidebarFooter>
     <SidebarRail />
   </Sidebar>;

@@ -391,7 +391,7 @@ export default function MovementsPage() {
     <section className="flex min-w-0 flex-col gap-5">
       {selectedId !== null && <StockRecordDialog key={selectedId} kind="movement" id={selectedId} onClose={() => setSelectedId(null)} />}
       <div>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#0E2747] dark:text-white">
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground dark:text-white">
           Movimientos
         </h1>
         <p className="mt-1 text-base text-muted-foreground">
@@ -406,16 +406,16 @@ export default function MovementsPage() {
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
           {error}
         </div>
       )}
 
-      <div className="rounded-lg border border-[#149FFF]/15 bg-white shadow-sm dark:bg-card">
-        <div className="flex flex-col gap-4 border-b border-[#149FFF]/15 p-4">
+      <div className="rounded-lg border border-tertiary/15 bg-white shadow-sm dark:bg-card">
+        <div className="flex flex-col gap-4 border-b border-tertiary/15 p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <h2 className="text-xl font-semibold text-[#0E2747] dark:text-white">
+              <h2 className="text-xl font-semibold text-foreground dark:text-white">
                 Historial de movimientos
               </h2>
               <p className="text-sm text-muted-foreground">
@@ -531,7 +531,7 @@ export default function MovementsPage() {
           <MovementListSkeleton />
         ) : visibleMovements.length > 0 ? (
           <div className="px-4 py-2">
-            <div className="relative ml-5 space-y-1 border-l border-[#DCECF8] py-2">
+            <div className="relative ml-5 space-y-1 border-l border-tertiary/15 py-2 dark:border-border">
               {visibleMovements.map((movement) => {
                 const product = productById[movement.productId];
                 const category = product
@@ -555,17 +555,17 @@ export default function MovementsPage() {
                         movement.type === "OUT"
                           ? "absolute -left-[13px] top-1/2 flex size-6 -translate-y-1/2 rounded-full border-4 border-white bg-red-500 shadow-sm dark:border-card"
                           : movement.type === "ADJUSTMENT"
-                            ? "absolute -left-[13px] top-1/2 flex size-6 -translate-y-1/2 rounded-full border-4 border-white bg-[#149FFF] shadow-sm dark:border-card"
+                            ? "absolute -left-[13px] top-1/2 flex size-6 -translate-y-1/2 rounded-full border-4 border-white bg-tertiary shadow-sm dark:border-card"
                             : "absolute -left-[13px] top-1/2 flex size-6 -translate-y-1/2 rounded-full border-4 border-white bg-emerald-500 shadow-sm dark:border-card"
                       }
                     />
 
-                    <p className="text-base font-medium text-[#0E2747] dark:text-white">
+                    <p className="text-base font-medium text-foreground dark:text-white">
                       {formatMovementDateTime(movement.createdAt)}
                     </p>
 
                     <div className="min-w-0">
-                      <p className="truncate text-base font-semibold text-[#0E2747] dark:text-white">
+                      <p className="truncate text-base font-semibold text-foreground dark:text-white">
                         {product?.name ?? `Producto #${movement.productId}`}
                       </p>
                       <p className="mt-1 truncate text-sm text-muted-foreground">
@@ -578,13 +578,13 @@ export default function MovementsPage() {
 
                     <div className="flex items-center gap-2">
                       {movement.type === "OUT" ? (
-                        <ArrowUpIcon className="size-4 text-red-600" />
+                        <ArrowUpIcon className="size-4 text-red-600 dark:text-red-400" />
                       ) : movement.type === "ADJUSTMENT" ? (
-                        <CheckIcon className="size-4 text-[#149FFF]" />
+                        <CheckIcon className="size-4 text-tertiary" />
                       ) : (
-                        <ArrowDownIcon className="size-4 text-emerald-600" />
+                        <ArrowDownIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
                       )}
-                      <p className="text-sm font-semibold uppercase text-[#0E2747] dark:text-white">
+                      <p className="text-sm font-semibold uppercase text-foreground dark:text-white">
                         {getMovementTypeLabel(movement.type)}
                       </p>
                     </div>
@@ -592,17 +592,17 @@ export default function MovementsPage() {
                     <p
                       className={
                         movement.type === "OUT"
-                          ? "text-lg font-semibold text-red-600"
+                          ? "text-lg font-semibold text-red-600 dark:text-red-400"
                           : movement.type === "ADJUSTMENT"
-                            ? "text-lg font-semibold text-[#149FFF]"
-                            : "text-lg font-semibold text-emerald-600"
+                            ? "text-lg font-semibold text-tertiary"
+                            : "text-lg font-semibold text-emerald-600 dark:text-emerald-400"
                       }
                     >
                       {getMovementQuantityLabel(movement)} {unit}
                     </p>
 
                     <div>
-                      <p className="text-base font-medium text-[#0E2747] dark:text-white">
+                      <p className="text-base font-medium text-foreground dark:text-white">
                         {reasonLabels[movement.reason]}
                       </p>
                       <p className="mt-1 text-sm text-muted-foreground">
@@ -635,7 +635,7 @@ export default function MovementsPage() {
         )}
 
         {pagination && pagination.page < pagination.totalPages && (
-          <div className="flex justify-center border-t border-[#149FFF]/15 p-4">
+          <div className="flex justify-center border-t border-tertiary/15 p-4">
             <Button
               className="h-11 px-4 text-base"
               type="button"

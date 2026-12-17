@@ -486,7 +486,7 @@ export default function ProductsPage() {
         </Link>
       </Button>
       <div>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#0E2747] dark:text-white">
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground dark:text-white">
           Productos
         </h1>
         <p className="mt-1 hidden text-base text-muted-foreground md:block">
@@ -501,16 +501,16 @@ export default function ProductsPage() {
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
           {error}
         </div>
       )}
 
-      <div className={cn(isMobile ? "-mx-4" : "rounded-lg border border-[#149FFF]/15 bg-white shadow-sm dark:bg-card")}>
-        <div className="flex flex-col gap-4 border-b border-[#149FFF]/15 p-4">
+      <div className={cn(isMobile ? "-mx-4" : "rounded-lg border border-tertiary/15 bg-white shadow-sm dark:bg-card")}>
+        <div className="flex flex-col gap-4 border-b border-tertiary/15 p-4">
           <div className="hidden flex-col gap-3 md:flex lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <h2 className="text-xl font-semibold text-[#0E2747] dark:text-white">
+              <h2 className="text-xl font-semibold text-foreground dark:text-white">
                 Listado de productos
               </h2>
               <p className="text-sm text-muted-foreground">
@@ -520,7 +520,7 @@ export default function ProductsPage() {
 
             <div className="flex flex-wrap gap-2">
               <Button
-                className="h-11 bg-[#149FFF] px-4 text-base text-white hover:bg-[#008FF5]"
+                className="h-11 bg-tertiary px-4 text-base text-white hover:bg-tertiary-deep"
                 type="button"
                 onClick={() => setIsCreateOpen(true)}
                 disabled={!branchId || isScopeLoading}
@@ -588,7 +588,7 @@ export default function ProductsPage() {
 
         {isLoading || isScopeLoading ? (
           isMobile ? (
-            <div className="divide-y divide-[#DCECF8] border-y border-[#DCECF8] dark:divide-white/10 dark:border-white/10">
+            <div className="divide-y divide-tertiary/15 border-y border-tertiary/15 dark:divide-white/10 dark:border-white/10">
               {Array.from({ length: 6 }, (_, index) => (
                 <div className="space-y-2 px-4 py-5" key={index}>
                   <Skeleton className="h-5 w-36" />
@@ -599,7 +599,7 @@ export default function ProductsPage() {
             </div>
           ) : <TableSkeleton />
         ) : filteredRows.length > 0 ? isMobile ? (
-          <div className="divide-y divide-[#DCECF8] border-y border-[#DCECF8] dark:divide-white/10 dark:border-white/10">
+          <div className="divide-y divide-tertiary/15 border-y border-tertiary/15 dark:divide-white/10 dark:border-white/10">
             {filteredRows.map((row) => (
               <button
                 className="flex w-full items-center gap-3 px-4 py-5 text-left outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:opacity-70"
@@ -613,12 +613,12 @@ export default function ProductsPage() {
                   <PackageIcon className="size-6" />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <p className="truncate text-base leading-6 font-medium text-[#0E2747] dark:text-white">{row.product.name || `Producto #${row.product.id}`}</p>
+                  <p className="truncate text-base leading-6 font-medium text-foreground dark:text-white">{row.product.name || `Producto #${row.product.id}`}</p>
                   <p className="truncate text-sm leading-6 text-muted-foreground">{row.category?.name ?? `Categoria #${row.product.categoryId}`}</p>
                   <p className="text-sm leading-6 text-muted-foreground">Stock: {formatNumber(row.quantity)} {getUnitAbbreviation(row.product.unit)}</p>
                   <p className="text-sm leading-6 font-medium tabular-nums">Precio: {formatCurrency(row.product.salePrice)}</p>
                 </div>
-                <span className="shrink-0 text-sm font-bold tracking-wide text-[#149FFF]">VER</span>
+                <span className="shrink-0 text-sm font-bold tracking-wide text-tertiary">VER</span>
               </button>
             ))}
           </div>
@@ -639,7 +639,7 @@ export default function ProductsPage() {
               {filteredRows.map((row) => (
                 <TableRow key={row.product.id}>
                   <TableCell>
-                    <p className="font-medium text-[#0E2747] dark:text-white">
+                    <p className="font-medium text-foreground dark:text-white">
                       {row.product.name || `Producto #${row.product.id}`}
                     </p>
                   </TableCell>
@@ -654,11 +654,11 @@ export default function ProductsPage() {
                   <TableCell>{formatCurrency(row.product.costPrice)}</TableCell>
                   <TableCell>
                     {row.product.status === "active" ? (
-                      <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700">
+                      <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-200">
                         Activo
                       </Badge>
                     ) : (
-                      <Badge className="border-slate-200 bg-slate-50 text-slate-700">
+                      <Badge className="border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-900/70 dark:bg-slate-950/40 dark:text-slate-200">
                         Baja
                       </Badge>
                     )}
@@ -718,7 +718,7 @@ export default function ProductsPage() {
       {isMobile ? (
         <Button
           aria-label="Crear producto"
-          className="fixed bottom-28 right-5 z-40 size-16 rounded-2xl bg-[#149FFF] text-white shadow-lg shadow-[#149FFF]/30 hover:bg-[#008FF5]"
+          className="fixed bottom-28 right-5 z-40 size-16 rounded-2xl bg-tertiary text-white shadow-lg shadow-tertiary/30 hover:bg-tertiary-deep"
           disabled={!branchId || isScopeLoading}
           size="icon"
           type="button"
@@ -782,13 +782,13 @@ export default function ProductsPage() {
 
           <form className="space-y-5" onSubmit={handleCreateProduct}>
             {createError && (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950">
+              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
                 {createError}
               </div>
             )}
 
             {activeCategories.length === 0 && (
-              <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-base text-amber-900">
+              <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-base text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-200">
                 Necesitas una categoria activa para crear productos.
               </div>
             )}
@@ -980,7 +980,7 @@ export default function ProductsPage() {
 
           <form className="space-y-5" onSubmit={handleEditProduct}>
             {editError && (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950">
+              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
                 {editError}
               </div>
             )}

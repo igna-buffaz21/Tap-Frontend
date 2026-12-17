@@ -1,5 +1,6 @@
 import { ClerkProvider } from "@clerk/react";
-import { useNavigate } from "react-router-dom";
+import { useLayoutEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Toaster } from "sonner";
 
 import App from "./App";
@@ -14,6 +15,21 @@ if (!clerkPublishableKey) {
 
 export function AppProviders() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isPanel = pathname === APP_ROUTES.panel.root || pathname.startsWith(`${APP_ROUTES.panel.root}/`);
+
+  useLayoutEffect(() => {
+    if (!isPanel) return;
+
+    // Theme the document so dialogs and menus rendered in portals inherit it too.
+    const root = document.documentElement;
+    const wasDark = root.classList.contains("dark");
+    root.classList.add("dark");
+
+    return () => {
+      root.classList.toggle("dark", wasDark);
+    };
+  }, [isPanel]);
 
   return (
     <ClerkProvider
@@ -27,7 +43,7 @@ export function AppProviders() {
     >
       <TooltipProvider>
         <App />
-        <Toaster richColors position="bottom-right" />
+        <Toaster theme={isPanel ? "dark" : "light"} richColors position="bottom-right" />
       </TooltipProvider>
     </ClerkProvider>
   );

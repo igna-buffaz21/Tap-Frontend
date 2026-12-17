@@ -309,7 +309,7 @@ export default function CategoriesPage() {
         </Link>
       </Button>
       <div>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#0E2747] dark:text-white">
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground dark:text-white">
           Categorias
         </h1>
         <p className="mt-1 hidden text-base text-muted-foreground md:block">
@@ -318,16 +318,16 @@ export default function CategoriesPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
           {error}
         </div>
       )}
 
-      <div className={cn(isMobile ? "-mx-4" : "rounded-lg border border-[#149FFF]/15 bg-white shadow-sm dark:bg-card")}>
-        <div className="flex flex-col gap-4 border-b border-[#149FFF]/15 p-4">
+      <div className={cn(isMobile ? "-mx-4" : "rounded-lg border border-tertiary/15 bg-white shadow-sm dark:bg-card")}>
+        <div className="flex flex-col gap-4 border-b border-tertiary/15 p-4">
           <div className="hidden flex-col gap-3 md:flex lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <h2 className="text-xl font-semibold text-[#0E2747] dark:text-white">
+              <h2 className="text-xl font-semibold text-foreground dark:text-white">
                 Listado de categorias
               </h2>
               <p className="text-sm text-muted-foreground">
@@ -336,7 +336,7 @@ export default function CategoriesPage() {
             </div>
 
             <Button
-              className="h-11 bg-[#149FFF] px-4 text-base text-white hover:bg-[#008FF5]"
+              className="h-11 bg-tertiary px-4 text-base text-white hover:bg-tertiary-deep"
               type="button"
               onClick={openCreateDialog}
             >
@@ -376,7 +376,7 @@ export default function CategoriesPage() {
 
         {isLoading ? (
           isMobile ? (
-            <div className="divide-y divide-[#DCECF8] border-y border-[#DCECF8] dark:divide-white/10 dark:border-white/10">
+            <div className="divide-y divide-tertiary/15 border-y border-tertiary/15 dark:divide-white/10 dark:border-white/10">
               {Array.from({ length: 6 }, (_, index) => (
                 <div className="flex items-center gap-3 px-4 py-5" key={index}>
                   <Skeleton className="size-12 shrink-0 rounded-lg" />
@@ -390,7 +390,7 @@ export default function CategoriesPage() {
             </div>
           ) : <TableSkeleton />
         ) : filteredRows.length > 0 ? isMobile ? (
-          <div className="divide-y divide-[#DCECF8] border-y border-[#DCECF8] dark:divide-white/10 dark:border-white/10">
+          <div className="divide-y divide-tertiary/15 border-y border-tertiary/15 dark:divide-white/10 dark:border-white/10">
             {filteredRows.map((row) => (
               <button
                 className="flex w-full items-center gap-3 px-4 py-5 text-left outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:opacity-70"
@@ -402,11 +402,11 @@ export default function CategoriesPage() {
                   <TagsIcon className="size-6" />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <p className="truncate text-base leading-6 font-medium text-[#0E2747] dark:text-white">{row.category.name || `Categoria #${row.category.id}`}</p>
+                  <p className="truncate text-base leading-6 font-medium text-foreground dark:text-white">{row.category.name || `Categoria #${row.category.id}`}</p>
                   <p className="truncate text-sm leading-6 text-muted-foreground">{row.category.description || "Sin descripción"}</p>
                   <p className="text-sm leading-6 text-muted-foreground">{formatNumber(row.productsCount)} productos</p>
                 </div>
-                <span className="shrink-0 text-sm font-bold tracking-wide text-[#149FFF]">VER</span>
+                <span className="shrink-0 text-sm font-bold tracking-wide text-tertiary">VER</span>
               </button>
             ))}
           </div>
@@ -426,7 +426,7 @@ export default function CategoriesPage() {
               {filteredRows.map((row) => (
                 <TableRow key={row.category.id}>
                   <TableCell>
-                    <p className="font-medium text-[#0E2747] dark:text-white">
+                    <p className="font-medium text-foreground dark:text-white">
                       {row.category.name || `Categoria #${row.category.id}`}
                     </p>
                   </TableCell>
@@ -441,11 +441,11 @@ export default function CategoriesPage() {
                   <TableCell>{formatDateTime(row.category.updatedAt)}</TableCell>
                   <TableCell>
                     {row.category.status === "active" ? (
-                      <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700">
+                      <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-200">
                         Activa
                       </Badge>
                     ) : (
-                      <Badge className="border-slate-200 bg-slate-50 text-slate-700">
+                      <Badge className="border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-900/70 dark:bg-slate-950/40 dark:text-slate-200">
                         Baja
                       </Badge>
                     )}
@@ -505,7 +505,7 @@ export default function CategoriesPage() {
       {isMobile ? (
         <Button
           aria-label="Crear categoría"
-          className="fixed bottom-28 right-5 z-40 size-16 rounded-2xl bg-[#149FFF] text-white shadow-lg shadow-[#149FFF]/30 hover:bg-[#008FF5]"
+          className="fixed bottom-28 right-5 z-40 size-16 rounded-2xl bg-tertiary text-white shadow-lg shadow-tertiary/30 hover:bg-tertiary-deep"
           size="icon"
           type="button"
           onClick={openCreateDialog}
@@ -570,7 +570,7 @@ export default function CategoriesPage() {
 
           <form className="space-y-5" onSubmit={handleSaveCategory}>
             {formError && (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950">
+              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
                 {formError}
               </div>
             )}

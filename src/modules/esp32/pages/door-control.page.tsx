@@ -36,15 +36,15 @@ export default function DoorControlPage() {
     }
   }
 
-  return <section className="flex flex-col gap-6" aria-labelledby="door-control-title">
+  return <section className="flex flex-1 flex-col gap-6" aria-labelledby="door-control-title">
     <h1 id="door-control-title" className="text-2xl font-semibold tracking-tight">Control de puerta</h1>
-    <div className="flex flex-wrap gap-3" aria-busy={pending !== null}>
-      <Button disabled={pending !== null} onClick={() => void controlDoor("open")}>
-        {pending === "open" ? <Loader2Icon className="motion-safe:animate-spin" aria-hidden="true" /> : <DoorOpenIcon aria-hidden="true" />}
+    <div className="my-auto grid grid-cols-1 gap-6" aria-busy={pending !== null}>
+      <Button className="h-64 w-full flex-col gap-5 rounded-2xl text-3xl font-semibold" disabled={pending !== null} onClick={() => void controlDoor("open")}>
+        {pending === "open" ? <Loader2Icon className="size-16 motion-safe:animate-spin" aria-hidden="true" /> : <DoorOpenIcon className="size-16" aria-hidden="true" />}
         {pending === "open" ? "Abriendo..." : "Abrir"}
       </Button>
-      <Button variant="outline" disabled={pending !== null} onClick={() => void controlDoor("closed")}>
-        {pending === "closed" ? <Loader2Icon className="motion-safe:animate-spin" aria-hidden="true" /> : <DoorClosedIcon aria-hidden="true" />}
+      <Button variant="outline" className="h-64 w-full flex-col gap-5 rounded-2xl text-3xl font-semibold" disabled={pending !== null} onClick={() => void controlDoor("closed")}>
+        {pending === "closed" ? <Loader2Icon className="size-16 motion-safe:animate-spin" aria-hidden="true" /> : <DoorClosedIcon className="size-16" aria-hidden="true" />}
         {pending === "closed" ? "Cerrando..." : "Cerrar"}
       </Button>
     </div>

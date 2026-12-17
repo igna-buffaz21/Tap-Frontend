@@ -1,8 +1,8 @@
-import type { CreateProduct, Product, ProductUnit, Status, UpdateProduct } from "./products.types";
+import type { CreateProduct, Product, ProductUnit, UpdateProduct } from "./products.types";
 
 export interface ProductDraft {
   name: string; description: string; sku: string; category: string; unit: ProductUnit;
-  cost: string; price: string; branch: string; minimum: string; status: Status;
+  cost: string; price: string;
 }
 
 export function productDraft(product?: Product): ProductDraft {
@@ -10,7 +10,7 @@ export function productDraft(product?: Product): ProductDraft {
     name: product?.name ?? "", description: product?.description ?? "", sku: product?.sku ?? "",
     category: product?.category_id != null ? String(product.category_id) : "none",
     unit: product?.unit ?? "unit", cost: product?.cost_price != null ? String(product.cost_price) : "",
-    price: product?.sale_price != null ? String(product.sale_price) : "", branch: "", minimum: "", status: "active",
+    price: product?.sale_price != null ? String(product.sale_price) : "",
   };
 }
 
@@ -29,8 +29,6 @@ export function productChanges(draft: ProductDraft, product: Product): UpdatePro
 }
 
 export function productCreatePayload(draft: ProductDraft): CreateProduct {
-  return {
-    ...editableValues(draft), status: draft.status,
-    ...(draft.branch !== "" ? { branch_id: Number(draft.branch), ...(draft.minimum !== "" ? { minimum_quantity: Number(draft.minimum) } : {}) } : {}),
-  };
+  const { name, category_id, unit, cost_price, sale_price } = editableValues(draft);
+  return { name, category_id, unit, cost_price, sale_price, status: "active" };
 }

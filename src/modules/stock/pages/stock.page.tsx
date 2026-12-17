@@ -282,14 +282,14 @@ function StatCard({
   helper: ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-[#149FFF]/15 bg-white p-4 shadow-sm dark:bg-card">
+    <div className="rounded-lg border border-tertiary/15 bg-white p-4 shadow-sm dark:bg-card">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium text-muted-foreground">{label}</p>
-        <div className="flex size-10 items-center justify-center rounded-lg bg-[#149FFF]/10 text-[#149FFF]">
+        <div className="flex size-10 items-center justify-center rounded-lg bg-tertiary/10 text-tertiary">
           {icon}
         </div>
       </div>
-      <p className="mt-3 text-2xl font-semibold text-[#0E2747] dark:text-white">
+      <p className="mt-3 text-2xl font-semibold text-foreground dark:text-white">
         {value}
       </p>
       <p className="mt-1 text-sm text-muted-foreground">{helper}</p>
@@ -302,7 +302,7 @@ function StatsSkeleton() {
     <>
       {Array.from({ length: 4 }, (_, index) => (
         <div
-          className="rounded-lg border border-[#149FFF]/15 bg-white p-4 shadow-sm dark:bg-card"
+          className="rounded-lg border border-tertiary/15 bg-white p-4 shadow-sm dark:bg-card"
           key={index}
         >
           <div className="flex items-center justify-between">
@@ -823,7 +823,7 @@ export default function StockPage() {
   return (
     <section className="flex min-w-0 flex-col gap-5">
       <div>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#0E2747] dark:text-white">
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground dark:text-white">
           Stock
         </h1>
         <p className="mt-1 hidden text-base text-muted-foreground md:block">
@@ -844,7 +844,7 @@ export default function StockPage() {
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
           {error}
         </div>
       )}
@@ -856,25 +856,25 @@ export default function StockPage() {
           ))
         ) : stockStats ? (
           <>
-            <div className="flex min-h-28 flex-col justify-center rounded-lg border bg-white p-4 shadow-sm dark:border-white/15 dark:bg-black">
+            <div className="flex min-h-28 flex-col justify-center rounded-lg border bg-white p-4 shadow-sm dark:border-white/15 dark:bg-card">
               <p className="text-3xl font-semibold text-foreground">
                 {formatNumber(stockStats.totalProducts)}
               </p>
               <p className="mt-1 text-base text-muted-foreground dark:text-white">Productos</p>
             </div>
-            <div className="flex min-h-28 flex-col justify-center rounded-lg border bg-white p-4 shadow-sm dark:border-white/15 dark:bg-black">
+            <div className="flex min-h-28 flex-col justify-center rounded-lg border bg-white p-4 shadow-sm dark:border-white/15 dark:bg-card">
               <p className="text-3xl font-semibold text-foreground">
                 {formatNumber(stockStats.lowStockProducts)}
               </p>
               <p className="mt-1 text-base text-muted-foreground dark:text-white">Stock bajo</p>
             </div>
-            <div className="flex min-h-28 flex-col justify-center rounded-lg border bg-white p-4 shadow-sm dark:border-white/15 dark:bg-black">
+            <div className="flex min-h-28 flex-col justify-center rounded-lg border bg-white p-4 shadow-sm dark:border-white/15 dark:bg-card">
               <p className="text-3xl font-semibold text-foreground">
                 {formatNumber(stockStats.outOfStockProducts)}
               </p>
               <p className="mt-1 text-base text-muted-foreground dark:text-white">Sin stock</p>
             </div>
-            <div className="flex min-h-28 flex-col justify-center rounded-lg border bg-white p-4 shadow-sm dark:border-white/15 dark:bg-black">
+            <div className="flex min-h-28 flex-col justify-center rounded-lg border bg-white p-4 shadow-sm dark:border-white/15 dark:bg-card">
               <p className="text-2xl font-semibold text-foreground">
                 {formatCurrency(stockStats.stockValue)}
               </p>
@@ -882,7 +882,7 @@ export default function StockPage() {
             </div>
           </>
         ) : (
-          <div className="col-span-2 rounded-lg border bg-white p-4 text-sm text-muted-foreground">
+          <div className="col-span-2 rounded-lg border bg-white p-4 text-sm text-muted-foreground dark:bg-card">
             No hay estadisticas de stock para mostrar.
           </div>
         )}
@@ -927,7 +927,7 @@ export default function StockPage() {
 
       <div className="flex flex-col gap-3 md:hidden">
         <Button
-          className="h-12 w-full rounded-lg bg-[#149FFF] text-base text-white hover:bg-[#008FF5]"
+          className="h-12 w-full rounded-lg bg-tertiary text-base text-white hover:bg-tertiary-deep"
           type="button"
           onClick={() => openMovementDialog("IN")}
           disabled={!branchId || activeProducts.length === 0}
@@ -962,7 +962,7 @@ export default function StockPage() {
             Sin stock
           </Button>
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="h-10 w-full rounded-lg bg-white py-0 text-base data-[size=default]:h-10">
+            <SelectTrigger className="h-10 w-full rounded-lg bg-white py-0 text-base data-[size=default]:h-10 dark:bg-card">
               <SelectValue placeholder="Categoria">
                 {mobileSelectedCategory?.name ?? "Categoria"}
               </SelectValue>
@@ -979,13 +979,13 @@ export default function StockPage() {
         </div>
 
         <div>
-          <h2 className="text-xl font-semibold text-[#0E2747] dark:text-white">
+          <h2 className="text-xl font-semibold text-foreground dark:text-white">
             Productos
           </h2>
           <div className="relative mt-3">
             <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              className="h-11 rounded-lg bg-white pl-9 text-base"
+              className="h-11 rounded-lg bg-white pl-9 text-base dark:bg-card"
               placeholder="Buscar producto"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -1003,7 +1003,7 @@ export default function StockPage() {
           <div className="space-y-3">
             {filteredRows.map((row) => (
               <article
-                className="rounded-lg border border-[#149FFF]/15 bg-white p-4 shadow-sm dark:border-white/15 dark:bg-black"
+                className="rounded-lg border border-tertiary/15 bg-white p-4 shadow-sm dark:border-white/15 dark:bg-card"
                 key={row.product.id}
               >
                 <button
@@ -1011,7 +1011,7 @@ export default function StockPage() {
                   type="button"
                   onClick={() => openProductMovements(row)}
                 >
-                  <p className="text-xl font-semibold leading-6 text-[#0E2747] dark:text-white">
+                  <p className="text-xl font-semibold leading-6 text-foreground dark:text-white">
                     {row.product.name || `Producto #${row.product.id}`}
                   </p>
                   <p className="mt-1 text-base text-muted-foreground">
@@ -1023,7 +1023,7 @@ export default function StockPage() {
                 <div className="mt-5 grid grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] items-center gap-4">
                   <Button
                     aria-label="Registrar salida"
-                    className="size-14 rounded-lg bg-[#F5FAFE] text-xl font-semibold text-[#0E2747] hover:bg-[#EAF7FF] dark:bg-card dark:text-white dark:hover:bg-secondary"
+                    className="size-14 rounded-lg bg-tertiary/5 text-xl font-semibold text-foreground hover:bg-tertiary/10 dark:bg-card dark:text-white dark:hover:bg-secondary"
                     size="icon"
                     type="button"
                     variant="outline"
@@ -1037,10 +1037,10 @@ export default function StockPage() {
                       className={cn(
                         "text-4xl font-semibold leading-none",
                         row.isOutOfStock
-                          ? "text-red-600"
+                          ? "text-red-600 dark:text-red-400"
                           : row.isLowStock
                             ? "text-amber-500"
-                            : "text-[#0E2747] dark:text-white"
+                            : "text-foreground dark:text-white"
                       )}
                     >
                       {formatNumber(row.quantity)}
@@ -1051,7 +1051,7 @@ export default function StockPage() {
                   </div>
                   <Button
                     aria-label="Ingresar stock"
-                    className="size-14 rounded-lg bg-[#F5FAFE] text-xl font-semibold text-[#0E2747] hover:bg-[#EAF7FF] dark:bg-card dark:text-white dark:hover:bg-secondary"
+                    className="size-14 rounded-lg bg-tertiary/5 text-xl font-semibold text-foreground hover:bg-tertiary/10 dark:bg-card dark:text-white dark:hover:bg-secondary"
                     size="icon"
                     type="button"
                     variant="outline"
@@ -1065,17 +1065,17 @@ export default function StockPage() {
             ))}
           </div>
         ) : (
-          <div className="rounded-lg border border-dashed border-[#149FFF]/20 bg-white p-6 text-center text-sm text-muted-foreground">
+          <div className="rounded-lg border border-dashed border-tertiary/20 bg-white p-6 text-center text-sm text-muted-foreground dark:bg-card">
             No hay productos para mostrar.
           </div>
         )}
       </div>
 
-      <div className="hidden rounded-lg border border-[#149FFF]/15 bg-white shadow-sm dark:bg-card md:block">
-        <div className="flex flex-col gap-4 border-b border-[#149FFF]/15 p-4">
+      <div className="hidden rounded-lg border border-tertiary/15 bg-white shadow-sm dark:bg-card md:block">
+        <div className="flex flex-col gap-4 border-b border-tertiary/15 p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <h2 className="text-xl font-semibold text-[#0E2747] dark:text-white">
+              <h2 className="text-xl font-semibold text-foreground dark:text-white">
                 Productos en stock
               </h2>
               <p className="text-sm text-muted-foreground">
@@ -1085,7 +1085,7 @@ export default function StockPage() {
 
             <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
               <Button
-                className="h-11 bg-[#149FFF] px-4 text-base text-white hover:bg-[#008FF5]"
+                className="h-11 bg-tertiary px-4 text-base text-white hover:bg-tertiary-deep"
                 type="button"
                 onClick={() => setIsCreateProductOpen(true)}
                 disabled={!branchId || isScopeLoading}
@@ -1203,7 +1203,7 @@ export default function StockPage() {
                   }}
                 >
                   <TableCell>
-                    <p className="font-medium text-[#0E2747] dark:text-white">
+                    <p className="font-medium text-foreground dark:text-white">
                       {row.product.name || `Producto #${row.product.id}`}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
@@ -1217,10 +1217,10 @@ export default function StockPage() {
                     <span
                       className={
                         row.isOutOfStock
-                          ? "font-semibold text-red-600"
+                          ? "font-semibold text-red-600 dark:text-red-400"
                           : row.isLowStock
-                            ? "font-semibold text-amber-600"
-                            : "font-semibold text-[#0E2747] dark:text-white"
+                            ? "font-semibold text-amber-600 dark:text-amber-400"
+                            : "font-semibold text-foreground dark:text-white"
                       }
                     >
                       {formatNumber(row.quantity)}{" "}
@@ -1233,15 +1233,15 @@ export default function StockPage() {
                   </TableCell>
                   <TableCell>
                     {row.isOutOfStock ? (
-                      <Badge className="border-red-200 bg-red-50 text-red-700">
+                      <Badge className="border-red-200 bg-red-50 text-red-700 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
                         Sin stock
                       </Badge>
                     ) : row.isLowStock ? (
-                      <Badge className="border-amber-200 bg-amber-50 text-amber-700">
+                      <Badge className="border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-200">
                         Bajo stock
                       </Badge>
                     ) : (
-                      <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700">
+                      <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-200">
                         Disponible
                       </Badge>
                     )}
@@ -1315,48 +1315,48 @@ export default function StockPage() {
           {selectedMovementRow && (
             <div className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-lg border border-[#149FFF]/15 p-4">
+                <div className="rounded-lg border border-tertiary/15 p-4">
                   <p className="text-sm text-muted-foreground">Stock actual</p>
-                  <p className="mt-1 text-3xl font-semibold text-[#0E2747] dark:text-white">
+                  <p className="mt-1 text-3xl font-semibold text-foreground dark:text-white">
                     {formatNumber(selectedMovementRow.quantity)}{" "}
                     {getUnitAbbreviation(selectedMovementRow.product.unit)}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#149FFF]/15 p-4">
+                <div className="rounded-lg border border-tertiary/15 p-4">
                   <p className="text-sm text-muted-foreground">Cantidad minima</p>
-                  <p className="mt-1 text-3xl font-semibold text-[#0E2747] dark:text-white">
+                  <p className="mt-1 text-3xl font-semibold text-foreground dark:text-white">
                     {formatNumber(selectedMovementRow.minimumQuantity)}{" "}
                     {getUnitAbbreviation(selectedMovementRow.product.unit)}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#149FFF]/15 p-4">
+                <div className="rounded-lg border border-tertiary/15 p-4">
                   <p className="text-sm text-muted-foreground">Precio costo</p>
-                  <p className="mt-1 text-3xl font-semibold text-[#0E2747] dark:text-white">
+                  <p className="mt-1 text-3xl font-semibold text-foreground dark:text-white">
                     {formatCurrency(selectedMovementRow.product.costPrice)}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#149FFF]/15 p-4">
+                <div className="rounded-lg border border-tertiary/15 p-4">
                   <p className="text-sm text-muted-foreground">Precio venta</p>
-                  <p className="mt-1 text-3xl font-semibold text-[#0E2747] dark:text-white">
+                  <p className="mt-1 text-3xl font-semibold text-foreground dark:text-white">
                     {formatCurrency(selectedMovementRow.product.salePrice)}
                   </p>
                 </div>
               </div>
 
               {movementsError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950">
+                <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
                   {movementsError}
                 </div>
               )}
 
-              <div className="rounded-lg border border-[#149FFF]/15 bg-white dark:bg-card">
-                <div className="flex flex-col gap-3 border-b border-[#149FFF]/15 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="rounded-lg border border-tertiary/15 bg-white dark:bg-card">
+                <div className="flex flex-col gap-3 border-b border-tertiary/15 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-lg bg-[#149FFF]/10 text-[#149FFF]">
+                    <div className="flex size-10 items-center justify-center rounded-lg bg-tertiary/10 text-tertiary">
                       <HistoryIcon className="size-5" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-semibold text-[#0E2747] dark:text-white">
+                      <h3 className="text-lg font-semibold text-foreground dark:text-white">
                         Historial de movimientos
                       </h3>
                       <p className="text-sm text-muted-foreground">
@@ -1378,7 +1378,7 @@ export default function StockPage() {
                   <TableSkeleton />
                 ) : productMovements.length > 0 ? (
                   <div className="max-h-[50svh] overflow-y-auto px-4 py-2">
-                    <div className="relative ml-5 space-y-1 border-l border-[#DCECF8] py-2">
+                    <div className="relative ml-5 space-y-1 border-l border-tertiary/15 py-2 dark:border-border">
                       {productMovements.map((movement) => (
                         <div
                           className="relative grid gap-3 py-4 pl-8 md:grid-cols-[1.2fr_1fr_1fr_1.25fr_1.15fr] md:items-center"
@@ -1389,30 +1389,30 @@ export default function StockPage() {
                               movement.type === "OUT"
                                 ? "absolute -left-[13px] top-1/2 flex size-6 -translate-y-1/2 rounded-full border-4 border-white bg-red-500 shadow-sm dark:border-card"
                                 : movement.type === "ADJUSTMENT"
-                                  ? "absolute -left-[13px] top-1/2 flex size-6 -translate-y-1/2 rounded-full border-4 border-white bg-[#149FFF] shadow-sm dark:border-card"
+                                  ? "absolute -left-[13px] top-1/2 flex size-6 -translate-y-1/2 rounded-full border-4 border-white bg-tertiary shadow-sm dark:border-card"
                                   : "absolute -left-[13px] top-1/2 flex size-6 -translate-y-1/2 rounded-full border-4 border-white bg-emerald-500 shadow-sm dark:border-card"
                             }
                           />
-                          <p className="text-base font-medium text-[#0E2747] dark:text-white">
+                          <p className="text-base font-medium text-foreground dark:text-white">
                             {formatMovementDateTime(movement.createdAt)}
                           </p>
-                          <p className="text-sm font-semibold uppercase text-[#0E2747] dark:text-white">
+                          <p className="text-sm font-semibold uppercase text-foreground dark:text-white">
                             {getMovementTypeLabel(movement.type)}
                           </p>
                           <p
                             className={
                               movement.type === "OUT"
-                                ? "text-lg font-semibold text-red-600"
+                                ? "text-lg font-semibold text-red-600 dark:text-red-400"
                                 : movement.type === "ADJUSTMENT"
-                                  ? "text-lg font-semibold text-[#149FFF]"
-                                  : "text-lg font-semibold text-emerald-600"
+                                  ? "text-lg font-semibold text-tertiary"
+                                  : "text-lg font-semibold text-emerald-600 dark:text-emerald-400"
                             }
                           >
                             {getMovementQuantityLabel(movement)}{" "}
                             {getUnitAbbreviation(selectedMovementRow.product.unit)}
                           </p>
                           <div>
-                            <p className="text-base font-medium text-[#0E2747] dark:text-white">
+                            <p className="text-base font-medium text-foreground dark:text-white">
                               {getReasonLabel(movement.reason)}
                             </p>
                             <p className="mt-1 text-sm text-muted-foreground">
@@ -1442,7 +1442,7 @@ export default function StockPage() {
 
                 {movementsPagination &&
                   movementsPagination.page < movementsPagination.totalPages && (
-                    <div className="flex justify-center border-t border-[#149FFF]/15 p-4">
+                    <div className="flex justify-center border-t border-tertiary/15 p-4">
                       <Button
                         className="h-10 px-4"
                         type="button"
@@ -1473,13 +1473,13 @@ export default function StockPage() {
 
           <form className="space-y-5" onSubmit={handleCreateProduct}>
             {productError && (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950">
+              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
                 {productError}
               </div>
             )}
 
             {activeCategories.length === 0 && (
-              <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-base text-amber-900">
+              <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-base text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-200">
                 Necesitas una categoria activa para crear productos.
               </div>
             )}
@@ -1677,7 +1677,7 @@ export default function StockPage() {
                 ? "Registrar salida"
                 : "Ingresar mercaderia"}
             </DialogTitle>
-            <p className="text-base font-semibold text-[#0E2747] dark:text-white">
+            <p className="text-base font-semibold text-foreground dark:text-white">
               Paso {movementStep} de 3
             </p>
           </DialogHeader>
@@ -1685,7 +1685,7 @@ export default function StockPage() {
           <div className="min-h-0 space-y-5 overflow-y-auto px-6 pb-4">
             {movementStep === 3 && <div className="space-y-2"><Label htmlFor="bulk-notes">Notas (opcional)</Label><Input id="bulk-notes" value={movementForm.notes ?? ""} disabled={isSavingMovement} onChange={(event) => setMovementForm((current) => ({ ...current, notes: event.target.value }))} /></div>}
             {movementError && (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950">
+              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-base text-red-950 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-200">
                 {movementError}
               </div>
             )}
@@ -1694,7 +1694,7 @@ export default function StockPage() {
               <div className="space-y-4">
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <h3 className="text-lg font-semibold text-[#0E2747] dark:text-white">
+                    <h3 className="text-lg font-semibold text-foreground dark:text-white">
                       Seleccionar productos
                     </h3>
                     <p className="text-sm text-muted-foreground">
@@ -1713,8 +1713,8 @@ export default function StockPage() {
                         <button
                           className={
                             isSelected
-                              ? "rounded-lg border border-[#149FFF] bg-[#EAF7FF] p-4 text-left shadow-sm outline-none ring-2 ring-[#149FFF]/20 transition"
-                              : "rounded-lg border border-[#149FFF]/15 bg-white p-4 text-left shadow-sm outline-none transition hover:border-[#149FFF]/40 hover:bg-[#F7FCFF] dark:bg-card"
+                              ? "rounded-lg border border-tertiary bg-tertiary/10 p-4 text-left shadow-sm outline-none ring-2 ring-tertiary/20 transition dark:bg-tertiary/15"
+                              : "rounded-lg border border-tertiary/15 bg-white p-4 text-left shadow-sm outline-none transition hover:border-tertiary/40 hover:bg-tertiary/5 dark:bg-card dark:hover:bg-accent"
                           }
                           disabled={isSavingMovement}
                           key={product.id}
@@ -1723,7 +1723,7 @@ export default function StockPage() {
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                              <p className="truncate font-semibold text-[#0E2747] dark:text-white">
+                              <p className="truncate font-semibold text-foreground dark:text-white">
                                 {product.name || `Producto #${product.id}`}
                               </p>
                               <p className="mt-1 truncate text-xs text-muted-foreground">
@@ -1734,8 +1734,8 @@ export default function StockPage() {
                             <span
                               className={
                                 isSelected
-                                  ? "flex size-7 items-center justify-center rounded-lg bg-[#149FFF] text-white"
-                                  : "flex size-7 items-center justify-center rounded-lg border border-[#149FFF]/20 text-transparent"
+                                  ? "flex size-7 items-center justify-center rounded-lg bg-tertiary text-white"
+                                  : "flex size-7 items-center justify-center rounded-lg border border-tertiary/20 text-transparent"
                               }
                             >
                               <CheckIcon className="size-4" />
@@ -1743,7 +1743,7 @@ export default function StockPage() {
                           </div>
                           <div className="mt-4 flex items-center justify-between gap-3 text-sm">
                             <span className="text-muted-foreground">Stock</span>
-                            <span className="font-semibold text-[#0E2747] dark:text-white">
+                            <span className="font-semibold text-foreground dark:text-white">
                               {formatNumber(row?.quantity ?? 0)}{" "}
                               {getUnitAbbreviation(product.unit)}
                             </span>
@@ -1763,7 +1763,7 @@ export default function StockPage() {
             {movementStep === 2 && (
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-lg font-semibold text-[#0E2747] dark:text-white">
+                  <h3 className="text-lg font-semibold text-foreground dark:text-white">
                     Completar cantidades
                   </h3>
                   <p className="text-sm text-muted-foreground">
@@ -1778,13 +1778,13 @@ export default function StockPage() {
                     <div
                       className={
                         movementForm.type === "IN"
-                          ? "grid gap-4 rounded-lg border border-[#149FFF]/15 bg-white p-4 shadow-sm lg:grid-cols-[minmax(0,1fr)_150px_150px_170px_170px] lg:items-center dark:bg-card"
-                          : "grid gap-4 rounded-lg border border-[#149FFF]/15 bg-white p-4 shadow-sm lg:grid-cols-[minmax(0,1fr)_180px_180px_180px] lg:items-center dark:bg-card"
+                          ? "grid gap-4 rounded-lg border border-tertiary/15 bg-white p-4 shadow-sm lg:grid-cols-[minmax(0,1fr)_150px_150px_170px_170px] lg:items-center dark:bg-card"
+                          : "grid gap-4 rounded-lg border border-tertiary/15 bg-white p-4 shadow-sm lg:grid-cols-[minmax(0,1fr)_180px_180px_180px] lg:items-center dark:bg-card"
                       }
                       key={row.product.id}
                     >
                       <div className="min-w-0">
-                        <p className="font-semibold text-[#0E2747] dark:text-white">
+                        <p className="font-semibold text-foreground dark:text-white">
                           {row.product.name || `Producto #${row.product.id}`}
                         </p>
                       </div>
@@ -1792,7 +1792,7 @@ export default function StockPage() {
                         <p className="text-sm font-medium text-muted-foreground">
                           Stock actual
                         </p>
-                        <p className="mt-1 text-2xl font-semibold text-[#0E2747] dark:text-white">
+                        <p className="mt-1 text-2xl font-semibold text-foreground dark:text-white">
                           {formatNumber(row.quantity)}{" "}
                           {getUnitAbbreviation(row.product.unit)}
                         </p>
@@ -1801,7 +1801,7 @@ export default function StockPage() {
                         <p className="text-sm font-medium text-muted-foreground">
                           Nueva cantidad
                         </p>
-                        <p className="mt-1 text-3xl font-semibold text-[#0E2747] dark:text-white">
+                        <p className="mt-1 text-3xl font-semibold text-foreground dark:text-white">
                           {formatNumber(getProjectedQuantity(row, movementForm))}{" "}
                           {getUnitAbbreviation(row.product.unit)}
                         </p>
@@ -1877,7 +1877,7 @@ export default function StockPage() {
                             isSelected
                               ? "h-auto min-h-12 min-w-0 justify-start whitespace-normal px-4 text-left text-base font-semibold"
                               : isPrimaryReason
-                                ? "h-auto min-h-12 min-w-0 justify-start whitespace-normal border-[#149FFF]/30 px-4 text-left text-base font-semibold"
+                                ? "h-auto min-h-12 min-w-0 justify-start whitespace-normal border-tertiary/30 px-4 text-left text-base font-semibold"
                                 : "h-auto min-h-12 min-w-0 justify-start whitespace-normal px-4 text-left text-base"
                           }
                           key={reason.value}
@@ -1901,7 +1901,7 @@ export default function StockPage() {
 
                 <div className="space-y-3">
                   <div>
-                    <h3 className="text-lg font-semibold text-[#0E2747] dark:text-white">
+                    <h3 className="text-lg font-semibold text-foreground dark:text-white">
                       Resumen
                     </h3>
                     <p className="text-sm text-muted-foreground">
@@ -1922,10 +1922,10 @@ export default function StockPage() {
 
                       return (
                         <article
-                          className="rounded-lg border border-[#149FFF]/15 bg-white p-4 shadow-sm dark:bg-card"
+                          className="rounded-lg border border-tertiary/15 bg-white p-4 shadow-sm dark:bg-card"
                           key={row.product.id}
                         >
-                          <p className="text-base font-semibold text-[#0E2747] dark:text-white">
+                          <p className="text-base font-semibold text-foreground dark:text-white">
                             {row.product.name || `Producto #${row.product.id}`}
                           </p>
 
@@ -1934,7 +1934,7 @@ export default function StockPage() {
                               <p className="text-muted-foreground">
                                 Stock actual
                               </p>
-                              <p className="mt-1 text-lg font-semibold text-[#0E2747] dark:text-white">
+                              <p className="mt-1 text-lg font-semibold text-foreground dark:text-white">
                                 {formatNumber(row.quantity)} {unit}
                               </p>
                             </div>
@@ -1944,7 +1944,7 @@ export default function StockPage() {
                                   ? "Salen"
                                   : "Ingresan"}
                               </p>
-                              <p className="mt-1 text-lg font-semibold text-[#0E2747] dark:text-white">
+                              <p className="mt-1 text-lg font-semibold text-foreground dark:text-white">
                                 {formatNumber(quantity)} {unit}
                               </p>
                             </div>
@@ -1953,7 +1953,7 @@ export default function StockPage() {
                                 <p className="text-muted-foreground">
                                   Costo unitario
                                 </p>
-                                <p className="mt-1 text-lg font-semibold text-[#0E2747] dark:text-white">
+                                <p className="mt-1 text-lg font-semibold text-foreground dark:text-white">
                                   {formatCurrency(
                                     Number(
                                       movementForm.unitCosts[row.product.id]
@@ -1962,11 +1962,11 @@ export default function StockPage() {
                                 </p>
                               </div>
                             )}
-                            <div className="rounded-lg bg-[#F8FCFF] p-3">
+                            <div className="rounded-lg bg-tertiary/5 p-3 dark:bg-muted">
                               <p className="text-muted-foreground">
                                 Nuevo stock
                               </p>
-                              <p className="mt-1 text-lg font-semibold text-[#0E2747] dark:text-white">
+                              <p className="mt-1 text-lg font-semibold text-foreground dark:text-white">
                                 {formatNumber(projectedQuantity)} {unit}
                               </p>
                             </div>

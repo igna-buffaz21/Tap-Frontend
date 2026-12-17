@@ -5,5 +5,5 @@ export function saleDate(value: string) {
   return Number.isNaN(date.getTime()) ? "—" : dateTime.format(date);
 }
 export function saleStatus(status: string) {
-  return ({ COMPLETED: "Completada", CANCELLED: "Cancelada", PENDING: "Pendiente" } as Record<string, string>)[status] ?? status;
+  return ({ OPEN: "Abierta", COMPLETED: "Completada", CANCELLED: "Cancelada", PENDING: "Pendiente" } as Record<string, string>)[status] ?? status;
 }

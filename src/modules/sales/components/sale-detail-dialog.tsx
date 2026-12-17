@@ -1,10 +1,13 @@
 import { useCallback } from "react";
+import { detailDialogClassName, detailInfoCardClassName } from "@/components/catalog/dialog-styles";
+import { SaleDetailSkeleton } from "./sales-skeleton";
+import { formatDuration } from "@/modules/analytics/analytics-format";
 import { ErrorNotice } from "@/components/catalog/catalog-controls";
-import { Badge } from "@/components/ui/badge";
+import { SaleStatusBadge } from "../components/sale-status-badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { saleDate, saleMoney, saleStatus } from "../sales-format";
+import { saleDate, saleMoney } from "../sales-format";
 import { salesService } from "../sales.service";
 import { useSalesRequest } from "../use-sales-request";
 
@@ -13,18 +16,16 @@ export function SaleDetailDialog({ id, onClose }: { id: string; onClose: () => v
   const { data: sale, loading, error, reload } = useSalesRequest(load);
 
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-    <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
-      <DialogHeader><DialogTitle>Venta #{id}</DialogTitle><DialogDescription>Detalle de los productos e importes registrados en la venta.</DialogDescription></DialogHeader>
-      {loading ? <p role="status" className="py-10 text-center text-muted-foreground">Cargando detalle...</p>
+    <DialogContent className={detailDialogClassName}>
+      <DialogHeader><DialogTitle>Venta V-{id}</DialogTitle><DialogDescription>Detalle de los productos e importes registrados en la venta.</DialogDescription></DialogHeader>
+      {loading ? <SaleDetailSkeleton />
       : error ? <ErrorNotice message={error} onRetry={reload} />
       : sale && <>
-        <dl className="grid grid-cols-1 gap-4 rounded-xl border bg-muted/20 p-4 sm:grid-cols-2">
+        <dl className={detailInfoCardClassName}>
           <div><dt className="text-muted-foreground">Fecha</dt><dd className="mt-1">{saleDate(sale.created_at)}</dd></div>
-          <div><dt className="text-muted-foreground">Estado</dt><dd className="mt-1"><Badge variant="outline">{saleStatus(sale.status)}</Badge></dd></div>
-          <div><dt className="text-muted-foreground">Sucursal</dt><dd className="mt-1">#{sale.branch_id}</dd></div>
-          <div><dt className="text-muted-foreground">Cliente</dt><dd className="mt-1">{sale.customer_id === null ? "Sin cliente asociado" : `#${sale.customer_id}`}</dd></div>
-          <div><dt className="text-muted-foreground">Registrada por</dt><dd className="mt-1">Usuario #{sale.created_by}</dd></div>
-          <div><dt className="text-muted-foreground">Última actualización</dt><dd className="mt-1">{saleDate(sale.updated_at)}</dd></div>
+          <div><dt className="text-muted-foreground">Estado</dt><dd className="mt-1"><SaleStatusBadge status={sale.status} /></dd></div>
+          <div className="min-w-0"><dt className="text-muted-foreground">Cliente</dt><dd className="mt-1 break-words">{sale.customer_id === null ? "Sin cliente" : sale.customer_name?.trim() || "Sin cliente"}</dd></div>
+          <div><dt className="text-muted-foreground">Duración de la compra</dt><dd className="mt-1 tabular-nums">{sale.duration_seconds == null ? "No disponible" : formatDuration(sale.duration_seconds)}</dd></div>
         </dl>
         <div className="min-w-0 overflow-hidden rounded-xl border">
           <Table aria-label={`Productos de la venta ${id}`}>
@@ -38,7 +39,6 @@ export function SaleDetailDialog({ id, onClose }: { id: string; onClose: () => v
           <div className="flex justify-between gap-4"><dt>Descuento</dt><dd className="tabular-nums">{saleMoney.format(sale.discount_amount)}</dd></div>
           <div className="flex justify-between gap-4 border-t pt-3 text-base font-semibold"><dt>Total</dt><dd className="tabular-nums">{saleMoney.format(sale.total_amount)}</dd></div>
         </dl>
-        <div><h3 className="mb-1 font-medium">Notas</h3><p className="whitespace-pre-wrap break-words text-muted-foreground">{sale.notes || "Sin notas."}</p></div>
       </>}
       <DialogFooter><Button variant="outline" onClick={onClose}>Cerrar</Button></DialogFooter>
     </DialogContent>
